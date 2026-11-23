@@ -1,3 +1,9 @@
+package scheduler;
+
+import model.Process;
+import model.ProcessMetrics;
+import model.SimulationResult;
+
 import java.util.*;
 
 public class ACSScheduler implements Scheduler {
