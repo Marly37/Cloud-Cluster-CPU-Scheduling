@@ -1,60 +1,74 @@
 package cli;
 
-import model.Process;
+import model.ProcessMetrics;
+import model.SimulationResult;
 
-import java.util.ArrayList;
-import java.util.List;
-import java.util.Scanner;
+public class TablePrinter {
 
-public class InputParser {
+    public static void printResults(SimulationResult result) {
 
-    public static List<Process> readProcesses(Scanner scanner) {
-
-        List<Process> processes = new ArrayList<>();
-
-        System.out.print("Enter number of processes: ");
-
-        int n = scanner.nextInt();
-
-        if (n <= 0) {
-            throw new IllegalArgumentException(
-                    "Number of processes must be positive."
-            );
+        if (result.getAlgorithmName() != null) {
+            System.out.println("\n========== " + result.getAlgorithmName() + " ==========");
         }
 
-        for (int i = 0; i < n; i++) {
+        if (result.getStepLogs() != null) {
 
-            System.out.println("\nProcess " + (i + 1));
+            System.out.println("\nScheduling Timeline");
+            System.out.println("------------------------------------------------------------");
 
-            System.out.print("Enter Process ID: ");
-            String id = scanner.next();
+            System.out.printf(
+                    "%-8s %-22s %s%n",
+                    "Time",
+                    "Process",
+                    "Tier"
+            );
 
-            System.out.print("Enter Arrival Time: ");
-            int arrivalTime = scanner.nextInt();
+            System.out.println("------------------------------------------------------------");
 
-            System.out.print("Enter Burst Time: ");
-            int burstTime = scanner.nextInt();
-
-            System.out.print("Enter Priority: ");
-            int priority = scanner.nextInt();
-
-            if (arrivalTime < 0 || burstTime <= 0) {
-
-                throw new IllegalArgumentException(
-                        "Invalid arrival time or burst time."
-                );
+            for (String log : result.getStepLogs()) {
+                System.out.println(log);
             }
+        }
 
-            processes.add(
-                    new Process(
-                            id,
-                            arrivalTime,
-                            burstTime,
-                            priority
-                    )
+        System.out.println("\n========== PROCESS METRICS ==========");
+
+        System.out.printf(
+                "%-15s %-15s %-15s %-15s %-15s%n",
+                "Process",
+                "Arrival",
+                "Finish",
+                "Turnaround",
+                "Waiting"
+        );
+
+        System.out.println(
+                "--------------------------------------------------------------------------"
+        );
+
+        for (ProcessMetrics metric : result.getProcessMetrics()) {
+
+            String processId = "\u200E" + metric.getProcessId() + "\u200E";
+
+            System.out.printf(
+                    "%-20s %-20d %-10d %-15d %-10d%n",
+                    processId,
+                    metric.getArrivalTime(),
+                    metric.getFinishTime(),
+                    metric.getTurnaroundTime(),
+                    metric.getWaitingTime()
             );
         }
 
-        return processes;
+        System.out.println();
+
+        System.out.printf(
+                "Average Waiting Time: %.2f%n",
+                result.getAverageWaitingTime()
+        );
+
+        System.out.printf(
+                "Average Turnaround Time: %.2f%n",
+                result.getAverageTurnaroundTime()
+        );
     }
 }
