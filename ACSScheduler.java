@@ -63,6 +63,7 @@ public class ACSScheduler implements Scheduler {
         RuntimeSatate pendingSwitchTarget = null;
         Tier pendingSwitchTier = null;
         int time = 0;
+        boolean firstDispatch = true;
         int completedCount = 0;
         int totalProcesses = statesByID.size();
         while (completedCount < totalProcesses) {
@@ -94,37 +95,38 @@ public class ACSScheduler implements Scheduler {
                 continue;
             }
             if (currentProcess == null) {
+
                 if (!tier1Queue.isEmpty()) {
                     RuntimeSatate next = tier1Queue.pollFirst();
-                    if (contextSwitch > 0) {
+
+                    if (contextSwitch > 0 && !firstDispatch) {
                         csRemaining = contextSwitch;
                         pendingSwitchTarget = next;
                         pendingSwitchTier = Tier.Tier_1_RR;
-                        stepLogs.add(
-                                formatStep(time, "CS -> " + next.process.getID(), tier1Queue, tier2List, csRemaining));
-                        time++;
                         continue;
                     } else {
                         currentProcess = next;
                         currentTier = Tier.Tier_1_RR;
                         currentQuantumUsed = 0;
+                        firstDispatch = false;
                     }
+
                 } else if (!tier2List.isEmpty()) {
                     RuntimeSatate next = selectHighestPriorityTier2(tier2List);
                     tier2List.remove(next);
-                    if (contextSwitch > 0) {
+
+                    if (contextSwitch > 0 && !firstDispatch) {
                         csRemaining = contextSwitch;
                         pendingSwitchTarget = next;
                         pendingSwitchTier = Tier.Tier_2_Priority;
-                        stepLogs.add(
-                                formatStep(time, "CS -> " + next.process.getID(), tier1Queue, tier2List, csRemaining));
-                        time++;
                         continue;
                     } else {
                         currentProcess = next;
                         currentTier = Tier.Tier_2_Priority;
                         currentQuantumUsed = 0;
+                        firstDispatch = false;
                     }
+
                 } else {
                     stepLogs.add(formatStep(time, "IDLE", tier1Queue, tier2List, 0));
                     time++;
@@ -202,7 +204,7 @@ public class ACSScheduler implements Scheduler {
     }
 
     private String formatStep(int t, String activeLabel, Deque<RuntimeSatate> tier1, List<RuntimeSatate> tier2,
-            int csRem) {
+                              int csRem) {
         StringBuilder sb = new StringBuilder();
         sb.append(String.format("T=%2d | Exec: %-12s", t, activeLabel));
         if (csRem > 0) {

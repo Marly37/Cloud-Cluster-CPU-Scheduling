@@ -1,12 +1,11 @@
 import cli.InputParser;
 import cli.TablePrinter;
-
 import model.Process;
 import model.SimulationResult;
 
 import scheduler.Scheduler;
 import scheduler.ACSScheduler;
-//import scheduler.PreemptiveSJFScheduler;
+import scheduler.PreemptiveSJFScheduler;
 
 import utils.ProcessUtils;
 
@@ -49,8 +48,7 @@ public class Main {
 
             if (choice == 1) {
 
-                //scheduler = new PreemptiveSJFScheduler();
-
+                scheduler = new PreemptiveSJFScheduler();
             } else if (choice == 2) {
 
                 scheduler = new ACSScheduler();

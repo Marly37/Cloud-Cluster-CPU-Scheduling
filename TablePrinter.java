@@ -2,6 +2,7 @@ package cli;
 
 import model.ProcessMetrics;
 import model.SimulationResult;
+import model.ExecutionSlice;
 
 public class TablePrinter {
 
@@ -14,24 +15,51 @@ public class TablePrinter {
 
         System.out.println("\nProcess Scheduling Results");
 
-        System.out.printf(
-                "%-12s %-12s %-12s %-12s%n",
-                "Process",
-                "Waiting",
-                "Turnaround",
-                "Response"
-        );
-
-        for (ProcessMetrics metric : result.getProcessMetrics()) {
+        // ACS Results
+        if (result.getAlgorithmName() != null) {
 
             System.out.printf(
-                    "%-12s %-12d %-12d %-12d%n",
-
-                    metric.getProcessId(),
-                    metric.getWaitingTime(),
-                    metric.getTurnaroundTime(),
-                    metric.getResponseTime()
+                    "%-12s %-12s %-12s %-12s %-12s%n",
+                    "Process",
+                    "Arrival",
+                    "Finish",
+                    "Turnaround",
+                    "Waiting"
             );
+
+            for (ProcessMetrics metric : result.getProcessMetrics()) {
+
+                System.out.printf(
+                        "%-12s %-12d %-12d %-12d %-12d%n",
+                        metric.getProcessId(),
+                        metric.getArrivalTime(),
+                        metric.getFinishTime(),
+                        metric.getTurnaroundTime(),
+                        metric.getWaitingTime()
+                );
+            }
+
+        } else {
+
+            // SJF Results
+            System.out.printf(
+                    "%-12s %-12s %-12s %-12s%n",
+                    "Process",
+                    "Waiting",
+                    "Turnaround",
+                    "Response"
+            );
+
+            for (ProcessMetrics metric : result.getProcessMetrics()) {
+
+                System.out.printf(
+                        "%-12s %-12d %-12d %-12d%n",
+                        metric.getProcessId(),
+                        metric.getWaitingTime(),
+                        metric.getTurnaroundTime(),
+                        metric.getResponseTime()
+                );
+            }
         }
 
         System.out.println();
@@ -51,6 +79,24 @@ public class TablePrinter {
                 result.getAverageResponseTime()
         );
 
+        // Print SJF Timeline
+        if (result.getTimeline() != null
+                && !result.getTimeline().isEmpty()) {
+
+            System.out.println("\nSJF Scheduling Timeline:");
+
+            for (ExecutionSlice slice : result.getTimeline()) {
+
+                System.out.printf(
+                        "%-10s | %d - %d%n",
+                        slice.getProcessId(),
+                        slice.getStartTime(),
+                        slice.getEndTime()
+                );
+            }
+        }
+
+        // Print ACS Timeline
         if (result.getStepLogs() != null) {
 
             System.out.println("\nScheduling Timeline:");
