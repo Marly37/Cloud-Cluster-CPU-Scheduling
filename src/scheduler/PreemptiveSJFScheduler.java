@@ -1,12 +1,12 @@
-package scheduler;
+package src.scheduler;
 
-import model.Process;
-import model.SimulationResult;
-import model.ExecutionSlice;
-import model.ProcessMetrics;
+import src.model.Process;
+import src.model.SimulationResult;
+import src.model.ExecutionSlice;
+import src.model.ProcessMetrics;
 
-import metrics.MetricsCalculator;
-import utils.ProcessUtils;
+import src.metrics.MetricsCalculator;
+import src.utils.ProcessUtils;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -17,12 +17,10 @@ public class PreemptiveSJFScheduler implements Scheduler {
     public SimulationResult schedule(
             List<Process> processes,
             int quantum,
-            int contextSwitch
-    ) {
+            int contextSwitch) {
 
         // 1. Copy the processes
-        List<Process> copiedProcesses =
-                ProcessUtils.deepCopy(processes);
+        List<Process> copiedProcesses = ProcessUtils.deepCopy(processes);
 
         // 2. Initialize simulation variables
         int currentTime = 0;
@@ -37,22 +35,19 @@ public class PreemptiveSJFScheduler implements Scheduler {
 
             Process shortest = getShortestProcess(
                     copiedProcesses,
-                    currentTime
-            );
+                    currentTime);
 
             // CPU is idle
             if (shortest == null) {
 
                 int nextArrival = getNextArrivalTime(
                         copiedProcesses,
-                        currentTime
-                );
+                        currentTime);
 
                 timeline.add(new ExecutionSlice(
                         "Idle",
                         currentTime,
-                        nextArrival
-                ));
+                        nextArrival));
 
                 currentTime = nextArrival;
 
@@ -71,8 +66,7 @@ public class PreemptiveSJFScheduler implements Scheduler {
                     timeline.add(new ExecutionSlice(
                             "CS",
                             currentTime,
-                            currentTime + contextSwitch
-                    ));
+                            currentTime + contextSwitch));
 
                     currentTime += contextSwitch;
                 }
@@ -90,15 +84,13 @@ public class PreemptiveSJFScheduler implements Scheduler {
 
             // Execute for one time unit
             shortest.setRemainingTime(
-                    shortest.getRemainingTime() - 1
-            );
+                    shortest.getRemainingTime() - 1);
 
             // Record execution
             timeline.add(new ExecutionSlice(
                     shortest.getId(),
                     currentTime,
-                    currentTime + 1
-            ));
+                    currentTime + 1));
 
             // Advance time
             currentTime++;
@@ -113,18 +105,14 @@ public class PreemptiveSJFScheduler implements Scheduler {
         }
 
         // 5. Calculate metrics
-        List<ProcessMetrics> metrics =
-                MetricsCalculator.calculate(copiedProcesses);
+        List<ProcessMetrics> metrics = MetricsCalculator.calculate(copiedProcesses);
 
         // 6. Calculate averages
-        double averageWaitingTime =
-                MetricsCalculator.averageWaitingTime(metrics);
+        double averageWaitingTime = MetricsCalculator.averageWaitingTime(metrics);
 
-        double averageTurnaroundTime =
-                MetricsCalculator.averageTurnaroundTime(metrics);
+        double averageTurnaroundTime = MetricsCalculator.averageTurnaroundTime(metrics);
 
-        double averageResponseTime =
-                MetricsCalculator.averageResponseTime(metrics);
+        double averageResponseTime = MetricsCalculator.averageResponseTime(metrics);
 
         // 7. Return SimulationResult
         return new SimulationResult(
@@ -132,14 +120,12 @@ public class PreemptiveSJFScheduler implements Scheduler {
                 averageWaitingTime,
                 averageTurnaroundTime,
                 averageResponseTime,
-                timeline
-        );
+                timeline);
     }
 
     private int getNextArrivalTime(
             List<Process> processes,
-            int currentTime
-    ) {
+            int currentTime) {
 
         int nextArrival = Integer.MAX_VALUE;
 
@@ -171,8 +157,7 @@ public class PreemptiveSJFScheduler implements Scheduler {
 
     private Process getShortestProcess(
             List<Process> processes,
-            int currentTime
-    ) {
+            int currentTime) {
 
         Process shortest = null;
 
@@ -182,8 +167,7 @@ public class PreemptiveSJFScheduler implements Scheduler {
                     && process.getRemainingTime() > 0) {
 
                 if (shortest == null
-                        || process.getRemainingTime()
-                        < shortest.getRemainingTime()) {
+                        || process.getRemainingTime() < shortest.getRemainingTime()) {
 
                     shortest = process;
                 }

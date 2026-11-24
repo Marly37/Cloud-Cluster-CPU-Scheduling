@@ -1,6 +1,6 @@
-package cli;
+package src.cli;
 
-import model.Process;
+import src.model.Process;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -18,8 +18,7 @@ public class InputParser {
 
         if (n <= 0) {
             throw new IllegalArgumentException(
-                    "Number of processes must be positive."
-            );
+                    "Number of processes must be positive.");
         }
 
         for (int i = 0; i < n; i++) {
@@ -41,8 +40,7 @@ public class InputParser {
             if (arrivalTime < 0 || burstTime <= 0) {
 
                 throw new IllegalArgumentException(
-                        "Invalid arrival time or burst time."
-                );
+                        "Invalid arrival time or burst time.");
             }
 
             processes.add(
@@ -50,9 +48,7 @@ public class InputParser {
                             id,
                             arrivalTime,
                             burstTime,
-                            priority
-                    )
-            );
+                            priority));
         }
 
         return processes;

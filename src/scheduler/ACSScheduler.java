@@ -1,8 +1,8 @@
-package scheduler;
+package src.scheduler;
 
-import model.Process;
-import model.ProcessMetrics;
-import model.SimulationResult;
+import src.model.Process;
+import src.model.ProcessMetrics;
+import src.model.SimulationResult;
 
 import java.util.*;
 
@@ -204,7 +204,7 @@ public class ACSScheduler implements Scheduler {
     }
 
     private String formatStep(int t, String activeLabel, Deque<RuntimeSatate> tier1, List<RuntimeSatate> tier2,
-                              int csRem) {
+            int csRem) {
         StringBuilder sb = new StringBuilder();
         sb.append(String.format("T=%2d | Exec: %-12s", t, activeLabel));
         if (csRem > 0) {

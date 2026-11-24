@@ -1,8 +1,8 @@
-package gui;
+package src.gui;
 
-import model.ExecutionSlice;
-import model.Process;
-import model.SimulationResult;
+import src.model.ExecutionSlice;
+import src.model.Process;
+import src.model.SimulationResult;
 
 import java.util.ArrayList;
 import java.util.LinkedHashMap;
@@ -10,14 +10,16 @@ import java.util.List;
 import java.util.Map;
 
 /**
- * Converts a SimulationResult into what the GUI needs (Gantt segments + per-step queue rows).
+ * Converts a SimulationResult into what the GUI needs (Gantt segments +
+ * per-step queue rows).
  *
- *  - SJF  returns a per-time-unit timeline (ExecutionSlice) -> we merge it into blocks
- *         and rebuild the ready queue from the input processes.
- *  - ACS  returns only text logs (stepLogs) -> we parse them.
- *         Format expected (from ACSScheduler.formatStep):
- *         "T= 0 | Exec: P1 | Tier 1:[...] | Tier 2:[...]"
- *         so if Person 3 changes that format, only parseAcsSteps() here needs updating.
+ * - SJF returns a per-time-unit timeline (ExecutionSlice) -> we merge it into
+ * blocks
+ * and rebuild the ready queue from the input processes.
+ * - ACS returns only text logs (stepLogs) -> we parse them.
+ * Format expected (from ACSScheduler.formatStep):
+ * "T= 0 | Exec: P1 | Tier 1:[...] | Tier 2:[...]"
+ * so if Person 3 changes that format, only parseAcsSteps() here needs updating.
  */
 public final class ResultAdapter {
 
@@ -94,7 +96,10 @@ public final class ResultAdapter {
         return new ArrayList<>();
     }
 
-    /** SJF has no queue info in its result, so rebuild the ready queue from the timeline. */
+    /**
+     * SJF has no queue info in its result, so rebuild the ready queue from the
+     * timeline.
+     */
     private static List<Step> sjfSteps(List<ExecutionSlice> timeline, List<Process> input) {
         Map<String, Integer> remaining = new LinkedHashMap<>();
         Map<String, Integer> arrival = new LinkedHashMap<>();

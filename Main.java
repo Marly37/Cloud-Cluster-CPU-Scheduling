@@ -1,13 +1,13 @@
-import cli.InputParser;
-import cli.TablePrinter;
-import model.Process;
-import model.SimulationResult;
+import src.cli.InputParser;
+import src.cli.TablePrinter;
+import src.model.Process;
+import src.model.SimulationResult;
 
-import scheduler.Scheduler;
-import scheduler.ACSScheduler;
-import scheduler.PreemptiveSJFScheduler;
+import src.scheduler.Scheduler;
+import src.scheduler.ACSScheduler;
+import src.scheduler.PreemptiveSJFScheduler;
 
-import utils.ProcessUtils;
+import src.utils.ProcessUtils;
 
 import java.util.List;
 import java.util.Scanner;
@@ -22,8 +22,7 @@ public class Main {
 
         try {
 
-            List<Process> processes =
-                    InputParser.readProcesses(scanner);
+            List<Process> processes = InputParser.readProcesses(scanner);
 
             System.out.print("Enter Quantum: ");
             int quantum = scanner.nextInt();
@@ -34,8 +33,7 @@ public class Main {
             if (quantum <= 0 || contextSwitch < 0) {
 
                 throw new IllegalArgumentException(
-                        "Invalid quantum or context switch."
-                );
+                        "Invalid quantum or context switch.");
             }
 
             System.out.println("\nChoose Scheduler:");
@@ -56,19 +54,15 @@ public class Main {
             } else {
 
                 throw new IllegalArgumentException(
-                        "Invalid scheduler choice."
-                );
+                        "Invalid scheduler choice.");
             }
 
-            List<Process> simulationProcesses =
-                    ProcessUtils.deepCopy(processes);
+            List<Process> simulationProcesses = ProcessUtils.deepCopy(processes);
 
-            SimulationResult result =
-                    scheduler.schedule(
-                            simulationProcesses,
-                            quantum,
-                            contextSwitch
-                    );
+            SimulationResult result = scheduler.schedule(
+                    simulationProcesses,
+                    quantum,
+                    contextSwitch);
 
             TablePrinter.printResults(result);
 

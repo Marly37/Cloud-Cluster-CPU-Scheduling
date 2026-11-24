@@ -1,12 +1,12 @@
-package gui;
+package src.gui;
 
-import model.Process;
-import model.ProcessMetrics;
-import model.SimulationResult;
-import scheduler.ACSScheduler;
-import scheduler.PreemptiveSJFScheduler;
-import scheduler.Scheduler;
-import utils.ProcessUtils;
+import src.model.Process;
+import src.model.ProcessMetrics;
+import src.model.SimulationResult;
+import src.scheduler.ACSScheduler;
+import src.scheduler.PreemptiveSJFScheduler;
+import src.scheduler.Scheduler;
+import src.utils.ProcessUtils;
 
 import javax.swing.BorderFactory;
 import javax.swing.JButton;
@@ -39,26 +39,26 @@ import java.util.Set;
 
 /**
  * Bonus GUI for the CPU scheduling simulator.
- * Run with:  java -cp out gui.MainGUI
+ * Run with: java -cp out gui.MainGUI
  */
 public class MainGUI extends JFrame {
 
     // ---- input widgets
-    private final DefaultTableModel inputModel =
-            new DefaultTableModel(new Object[]{"Process ID", "Arrival", "Burst", "Priority"}, 0);
+    private final DefaultTableModel inputModel = new DefaultTableModel(
+            new Object[] { "Process ID", "Arrival", "Burst", "Priority" }, 0);
     private final JTable inputTable = new JTable(inputModel);
     private final JSpinner quantumSpinner = new JSpinner(new SpinnerNumberModel(3, 1, 1000, 1));
     private final JSpinner csSpinner = new JSpinner(new SpinnerNumberModel(0, 0, 1000, 1));
-    private final JComboBox<String> algoBox =
-            new JComboBox<>(new String[]{"Preemptive SJF", "ACS (Adaptive Container Scheduler)"});
+    private final JComboBox<String> algoBox = new JComboBox<>(
+            new String[] { "Preemptive SJF", "ACS (Adaptive Container Scheduler)" });
 
     // ---- output widgets
     private final GanttPanel gantt = new GanttPanel();
     private final DefaultTableModel queueModel = readOnlyModel(
-            new Object[]{"Time", "Running", "Tier 1 (RR) / Ready queue", "Tier 2 (Priority)"});
+            new Object[] { "Time", "Running", "Tier 1 (RR) / Ready queue", "Tier 2 (Priority)" });
     private final JTable queueTable = new JTable(queueModel);
     private final DefaultTableModel metricsModel = readOnlyModel(
-            new Object[]{"Process", "Arrival", "Burst", "Finish", "Turnaround", "Waiting", "Response"});
+            new Object[] { "Process", "Arrival", "Burst", "Finish", "Turnaround", "Waiting", "Response" });
     private final JTable metricsTable = new JTable(metricsModel);
     private final JLabel averagesLabel = new JLabel(" ");
     private final JLabel titleLabel = new JLabel(" ");
@@ -150,7 +150,8 @@ public class MainGUI extends JFrame {
 
         // Queue state
         JPanel queuePanel = new JPanel(new BorderLayout());
-        queuePanel.setBorder(BorderFactory.createTitledBorder("Queue State per Time Step (select a row, or press Play)"));
+        queuePanel
+                .setBorder(BorderFactory.createTitledBorder("Queue State per Time Step (select a row, or press Play)"));
         queueTable.setSelectionMode(javax.swing.ListSelectionModel.SINGLE_SELECTION);
         queueTable.getColumnModel().getColumn(0).setMaxWidth(60);
         queueTable.getColumnModel().getColumn(1).setPreferredWidth(110);
@@ -225,7 +226,7 @@ public class MainGUI extends JFrame {
 
     private void addRow() {
         stopEditing();
-        inputModel.addRow(new Object[]{"P" + (inputModel.getRowCount() + 1), 0, 1, 1});
+        inputModel.addRow(new Object[] { "P" + (inputModel.getRowCount() + 1), 0, 1, 1 });
     }
 
     private void removeSelectedRows() {
@@ -237,11 +238,11 @@ public class MainGUI extends JFrame {
     }
 
     private void loadTestCase1() {
-        loadRows(new Object[][]{{"P1", 0, 4, 2}, {"P2", 1, 7, 3}, {"P3", 3, 2, 1}}, 3, 0);
+        loadRows(new Object[][] { { "P1", 0, 4, 2 }, { "P2", 1, 7, 3 }, { "P3", 3, 2, 1 } }, 3, 0);
     }
 
     private void loadTestCase2() {
-        loadRows(new Object[][]{{"P1", 0, 5, 4}, {"P2", 1, 6, 2}, {"P3", 4, 4, 3}}, 3, 1);
+        loadRows(new Object[][] { { "P1", 0, 5, 4 }, { "P2", 1, 6, 2 }, { "P3", 4, 4, 3 } }, 3, 1);
     }
 
     private void loadRows(Object[][] rows, int q, int cs) {
@@ -254,7 +255,10 @@ public class MainGUI extends JFrame {
         csSpinner.setValue(cs);
     }
 
-    /** Reads + validates the table. Throws IllegalArgumentException with a readable message. */
+    /**
+     * Reads + validates the table. Throws IllegalArgumentException with a readable
+     * message.
+     */
     private List<Process> readProcesses() {
         stopEditing();
         if (inputModel.getRowCount() == 0) {
@@ -337,18 +341,19 @@ public class MainGUI extends JFrame {
         currentSteps = ResultAdapter.steps(result, processes);
         queueModel.setRowCount(0);
         for (ResultAdapter.Step s : currentSteps) {
-            queueModel.addRow(new Object[]{s.time, s.running, s.tier1, s.tier2});
+            queueModel.addRow(new Object[] { s.time, s.running, s.tier1, s.tier2 });
         }
 
-        // Metrics (SJF's metrics don't carry arrival/burst/finish, so fill them from the input)
+        // Metrics (SJF's metrics don't carry arrival/burst/finish, so fill them from
+        // the input)
         metricsModel.setRowCount(0);
         for (ProcessMetrics m : result.getProcessMetrics()) {
             Process p = byId.get(m.getProcessId());
             int arrival = p != null ? p.getArrivalTime() : m.getArrivalTime();
             int burst = p != null ? p.getBurstTime() : m.getBurstTime();
             int finish = arrival + m.getTurnaroundTime();
-            metricsModel.addRow(new Object[]{m.getProcessId(), arrival, burst, finish,
-                    m.getTurnaroundTime(), m.getWaitingTime(), m.getResponseTime()});
+            metricsModel.addRow(new Object[] { m.getProcessId(), arrival, burst, finish,
+                    m.getTurnaroundTime(), m.getWaitingTime(), m.getResponseTime() });
         }
         averagesLabel.setText(String.format(
                 "Average Waiting Time: %.2f     Average Turnaround Time: %.2f     Average Response Time: %.2f",
@@ -412,7 +417,7 @@ public class MainGUI extends JFrame {
     private static class QueueRenderer extends DefaultTableCellRenderer {
         @Override
         public Component getTableCellRendererComponent(JTable table, Object value, boolean selected,
-                                                       boolean focus, int row, int col) {
+                boolean focus, int row, int col) {
             Component c = super.getTableCellRendererComponent(table, value, selected, focus, row, col);
             if (!selected) {
                 String running = String.valueOf(table.getValueAt(row, 1));

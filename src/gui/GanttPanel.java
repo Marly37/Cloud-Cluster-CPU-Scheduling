@@ -1,4 +1,4 @@
-package gui;
+package src.gui;
 
 import javax.swing.JPanel;
 import java.awt.AlphaComposite;
@@ -24,7 +24,9 @@ import java.util.Map;
  */
 public class GanttPanel extends JPanel {
 
-    public enum Kind { RUN, CS, IDLE }
+    public enum Kind {
+        RUN, CS, IDLE
+    }
 
     /** One block on the chart: [start, end) */
     public static class Segment {
@@ -50,7 +52,7 @@ public class GanttPanel extends JPanel {
     private static final Color CS_COLOR = new Color(0x666666);
     private static final Color IDLE_COLOR = new Color(0xEEEEEE);
 
-    private static final int UNIT = 32;     // pixels per time unit
+    private static final int UNIT = 32; // pixels per time unit
     private static final int LEFT = 20;
     private static final int TOP = 20;
     private static final int BAR_H = 44;
@@ -58,14 +60,17 @@ public class GanttPanel extends JPanel {
     private List<Segment> segments = new ArrayList<>();
     private final Map<String, Color> colors = new HashMap<>();
     private int maxTime = 0;
-    private int progress = -1;              // -1 = show everything
+    private int progress = -1; // -1 = show everything
 
     public GanttPanel() {
         setBackground(Color.WHITE);
         setPreferredSize(new Dimension(400, TOP + BAR_H + 40));
     }
 
-    /** @param processOrder process ids in input order (used to assign stable colours) */
+    /**
+     * @param processOrder process ids in input order (used to assign stable
+     *                     colours)
+     */
     public void setData(List<Segment> segs, List<String> processOrder) {
         this.segments = new ArrayList<>(segs);
         colors.clear();
@@ -82,7 +87,10 @@ public class GanttPanel extends JPanel {
         repaint();
     }
 
-    /** Show the chart "as of" time t (blocks after t are faded). -1 shows everything. */
+    /**
+     * Show the chart "as of" time t (blocks after t are faded). -1 shows
+     * everything.
+     */
     public void setProgress(int t) {
         this.progress = t;
         repaint();
@@ -106,11 +114,11 @@ public class GanttPanel extends JPanel {
         }
 
         if (progress >= 0) {
-            drawSegments(g2, true);                       // faded "future"
+            drawSegments(g2, true); // faded "future"
             int px = LEFT + progress * UNIT;
             Shape oldClip = g2.getClip();
             g2.clipRect(0, 0, px, getHeight());
-            drawSegments(g2, false);                      // solid "past"
+            drawSegments(g2, false); // solid "past"
             g2.setClip(oldClip);
             g2.setColor(new Color(0xD32F2F));
             g2.setStroke(new BasicStroke(2f));
@@ -163,8 +171,10 @@ public class GanttPanel extends JPanel {
 
     private Color colorFor(Segment s) {
         switch (s.kind) {
-            case CS:   return CS_COLOR;
-            case IDLE: return IDLE_COLOR;
+            case CS:
+                return CS_COLOR;
+            case IDLE:
+                return IDLE_COLOR;
             default:
                 Color c = colors.get(s.label);
                 return c != null ? c : PALETTE[Math.abs(s.label.hashCode()) % PALETTE.length];
