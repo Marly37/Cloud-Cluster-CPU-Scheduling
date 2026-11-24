@@ -4,9 +4,9 @@ import src.model.Process;
 import src.model.ProcessMetrics;
 import src.model.SimulationResult;
 
-import java.util.*;
+import java.util.*;//for collections, lists,maps
 
-public class ACSScheduler implements Scheduler {
+public class ACSScheduler implements Scheduler {// el class el asasy bta3 el Adaptive Container Scheduler
     private static final int AGING_INTERVAL = 4;
 
     private enum Tier {
@@ -14,7 +14,7 @@ public class ACSScheduler implements Scheduler {
         Tier_2_Priority
     }
 
-    private static class RuntimeSatate {
+    private static class RuntimeSatate {// inner class byshil el data elly bttghayar l kol process w hya btshtghl
         final Process process;
         int remainingBurst;
         int tier_2_Waiting_Time;
@@ -29,7 +29,7 @@ public class ACSScheduler implements Scheduler {
             this.finishTime = null;
         }
 
-        int getEffectivePriority() {
+        int getEffectivePriority() {// bn7sb kam mara khdt aging bonus b floor(wait / 4)
             int agingBonus = tier_2_Waiting_Time / AGING_INTERVAL;
             return process.getInitialPriority() - agingBonus;
         }
@@ -42,33 +42,33 @@ public class ACSScheduler implements Scheduler {
         }
         if (contextSwitch < 0) {
             throw new IllegalArgumentException("Context switch CS cannot be negative.");
-        }
+        } // map 3shan nwsal l state ay process b el ID bta3ha b tarteb el dkhol
         Map<String, RuntimeSatate> statesByID = new LinkedHashMap<>();
-        List<RuntimeSatate> unarrived = new ArrayList<>();
+        List<RuntimeSatate> unarrived = new ArrayList<>();// list ll processes ely lsa magt4 l8ayt el w2t el haly
         for (Process p : processes) {
             Process copy = p.deepCopy();
-            RuntimeSatate state = new RuntimeSatate(copy);
-            statesByID.put(copy.getID(), state);
-            unarrived.add(state);
-        }
+            RuntimeSatate state = new RuntimeSatate(copy);// bn3ml RuntimeState gdeda ll copy de
+            statesByID.put(copy.getID(), state);// bnda5lha f el map
+            unarrived.add(state);// bnda5la f unarrived l8ayt ma arrivalTime yegy
+        } // bnratb el unarrived bl arrival time w lw nafs el waqt bnratb bl ID
         unarrived.sort(Comparator.comparingInt((RuntimeSatate s) -> s.process.getArrivalTime())
                 .thenComparing(s -> s.process.getID()));
         Deque<RuntimeSatate> tier1Queue = new ArrayDeque<>();
         List<RuntimeSatate> tier2List = new ArrayList<>();
-        List<String> stepLogs = new ArrayList<>();
+        List<String> stepLogs = new ArrayList<>();// log byshil kol step btsl f kol time unit
         RuntimeSatate currentProcess = null;
         Tier currentTier = null;
         int currentQuantumUsed = 0;
         int csRemaining = 0;
-        RuntimeSatate pendingSwitchTarget = null;
-        Tier pendingSwitchTier = null;
+        RuntimeSatate pendingSwitchTarget = null;// el process elly hn-switch leha b3d ma el CS ykhls
+        Tier pendingSwitchTier = null;// el tier bta3t el process elly hn-switch leha
         int time = 0;
         boolean firstDispatch = true;
         int completedCount = 0;
         int totalProcesses = statesByID.size();
         while (completedCount < totalProcesses) {
             Iterator<RuntimeSatate> it = unarrived.iterator();
-            while (it.hasNext()) {
+            while (it.hasNext()) {// bnshuf meen by arrive f el time el haly
                 RuntimeSatate arriving = it.next();
                 if (arriving.process.getArrivalTime() == time) {
                     tier1Queue.addLast(arriving);
@@ -83,7 +83,7 @@ public class ACSScheduler implements Scheduler {
             if (csRemaining > 0) {
                 csRemaining--;
                 stepLogs.add(formatStep(time, "CS (" + pendingSwitchTarget.process.getID() + ")", tier1Queue, tier2List,
-                        csRemaining));
+                        csRemaining));// bnsgl f el log en fih CS shghal dlwaqty
                 if (csRemaining == 0 && pendingSwitchTarget != null) {
                     currentProcess = pendingSwitchTarget;
                     currentTier = pendingSwitchTier;
@@ -104,7 +104,7 @@ public class ACSScheduler implements Scheduler {
                         pendingSwitchTarget = next;
                         pendingSwitchTier = Tier.Tier_1_RR;
                         continue;
-                    } else {
+                    } else {// lw CS == 0 aw de awl dispatch, bnshghlha 3la tool
                         currentProcess = next;
                         currentTier = Tier.Tier_1_RR;
                         currentQuantumUsed = 0;
@@ -127,7 +127,7 @@ public class ACSScheduler implements Scheduler {
                         firstDispatch = false;
                     }
 
-                } else {
+                } else {// lw el etnen tiers fadyen w mafesh ay process wslt lsa
                     stepLogs.add(formatStep(time, "IDLE", tier1Queue, tier2List, 0));
                     time++;
                     continue;
@@ -155,7 +155,7 @@ public class ACSScheduler implements Scheduler {
                 currentTier = null;
                 currentQuantumUsed = 0;
             }
-        }
+        } // bnbd2 n7sb el metrics l kol process (TaT, WT, RT)
         List<ProcessMetrics> metricsList = new ArrayList<>();
         double sumTaT = 0.0;
         double sumWt = 0.0;
@@ -170,9 +170,9 @@ public class ACSScheduler implements Scheduler {
             int RT = start - arrival;
             sumTaT += TaT;
             sumWt += WT;
-            sumRt += RT;
+            sumRt += RT;// bndef el metrics bta3t el process de f el list
             metricsList.add(new ProcessMetrics(state.process.getID(), arrival, burst, finish, TaT, WT, RT));
-        }
+        } // bn-tmn en el denominator msh b zero
         int n = Math.max(1, metricsList.size());
         return new SimulationResult("ACS (Q=" + quantum + " , CS=" + contextSwitch + ")", metricsList, sumTaT / n,
                 sumWt / n, sumRt / n, stepLogs);
@@ -186,22 +186,22 @@ public class ACSScheduler implements Scheduler {
             int candidate_priority = candidate.getEffectivePriority();
             if (candidate_priority < best_priority) {
                 best = candidate;
-            } else if (candidate_priority == best_priority) {
+            } else if (candidate_priority == best_priority) {// awl tie-breaker: elly estnt aktr f Tier 2
                 if (candidate.tier_2_Waiting_Time != best.tier_2_Waiting_Time) {
                     if (candidate.tier_2_Waiting_Time > best.tier_2_Waiting_Time) {
                         best = candidate;
-                    }
+                    } // tany tie-breaker: elly arrival time bta3ha aqdam
                 } else if (candidate.process.getArrivalTime() != best.process.getArrivalTime()) {
                     if (candidate.process.getArrivalTime() < best.process.getArrivalTime()) {
                         best = candidate;
-                    }
+                    } // talet tie-breaker: bl ID
                 } else if (candidate.process.getID().compareTo(best.process.getID()) < 0) {
                     best = candidate;
                 }
             }
         }
         return best;
-    }
+    }// method bt-format kol step f shkl string wadeh ll log w ll GUI
 
     private String formatStep(int t, String activeLabel, Deque<RuntimeSatate> tier1, List<RuntimeSatate> tier2,
             int csRem) {
